@@ -7,7 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import settings
 from app.database.connection import engine
 from app.routers import auth
-
+from app.routers import salary
 
 app = FastAPI(
     title=settings.app_name,
@@ -29,7 +29,7 @@ app.add_middleware(
 
 
 app.include_router(auth.router)
-
+app.include_router(salary.router)
 
 @app.get("/")
 def home():
