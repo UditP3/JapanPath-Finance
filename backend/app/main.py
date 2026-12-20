@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
 from app.database.connection import engine
+from app.routers import auth
 
 
 app = FastAPI(
@@ -15,7 +16,6 @@ app = FastAPI(
 )
 
 
-# Allow our React frontend to communicate with the backend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -26,6 +26,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+
+app.include_router(auth.router)
 
 
 @app.get("/")
