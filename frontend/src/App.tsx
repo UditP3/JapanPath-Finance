@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ResponsiveContainer,
   PieChart,
@@ -10,6 +10,14 @@ import {
 import CostOfLiving from './components/Cost_Of_Living'
 import { calculateSalary } from './services/salaryApi'
 import type { SalaryCalculationResponse } from './types/salary'
+import AuthScreen from './components/AuthScreen'
+import ScenarioDashboard from './components/ScenarioDashboard'
+import {
+  getAccessToken,
+  getCurrentUser,
+  logoutUser,
+} from './services/authApi'
+import type { User } from './types/auth'
 
 const PREFECTURES = [
   'Hokkaido', 'Aomori', 'Iwate', 'Miyagi', 'Akita',
@@ -26,7 +34,7 @@ const PREFECTURES = [
 
 const DEDUCTION_LABELS: Record<string, string> = {
   health_insurance: 'Health Insurance',
-  pension: 'Pension Insurance',
+  employees_pension: 'Pension Insurance',
   employment_insurance: 'Employment Insurance',
   national_income_tax: 'National Income Tax',
   resident_tax: 'Resident Tax',
@@ -48,6 +56,35 @@ const formatJPY = (amount: number) =>
   }).format(amount)
 
 function App() {
+  const [user, setUser] = useState<User | null>(null)
+  const [authChecking, setAuthChecking] = useState(true)
+
+  useEffect(() => {
+    async function checkSession() {
+      if (!getAccessToken()) {
+        setAuthChecking(false)
+        return
+      }
+
+      try {
+        const currentUser = await getCurrentUser()
+        setUser(currentUser)
+      } catch {
+        logoutUser()
+      } finally {
+        setAuthChecking(false)
+      }
+    }
+
+    checkSession()
+  }, [])
+
+  function handleLogout() {
+    logoutUser()
+    setUser(null)
+    setResult(null)
+  }
+
   const [salary, setSalary] = useState('5000000')
   const [age, setAge] = useState('25')
   const [prefecture, setPrefecture] = useState('Tokyo')
@@ -58,7 +95,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [activeTab, setActiveTab] =
-    useState<'salary' | 'cities'>('salary')
+  useState<'salary' | 'cities' | 'scenarios'>('salary')
 
   async function handleCalculate(
     event: React.FormEvent<HTMLFormElement>,
@@ -97,6 +134,18 @@ function App() {
         }))
     : []
 
+  if (authChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#0b1120] text-slate-300">
+        Checking your session...
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <AuthScreen onLogin={setUser} />
+  }
+
   return (
     <div className="min-h-screen bg-[#0b1120] text-slate-100">
       <header className="border-b border-slate-800 bg-[#0f172a]">
@@ -111,7 +160,7 @@ function App() {
             </p>
           </div>
 
-          <nav className="flex flex-wrap gap-2">
+          <nav className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => setActiveTab('salary')}
               className={`rounded-lg px-4 py-2 text-sm transition ${
@@ -133,6 +182,30 @@ function App() {
             >
               City Comparison
             </button>
+
+            <button
+              onClick={() => setActiveTab('scenarios')}
+              className={`rounded-lg px-4 py-2 text-sm transition ${
+                activeTab === 'scenarios'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              Scenario Comparison
+            </button>
+
+            <div className="ml-2 flex items-center gap-3 border-l border-slate-700 pl-4">
+              <span className="text-sm text-slate-300">
+                {user.username}
+              </span>
+
+              <button
+                onClick={handleLogout}
+                className="rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 transition hover:border-red-500 hover:text-red-400"
+              >
+                Logout
+              </button>
+            </div>
           </nav>
         </div>
       </header>
@@ -539,12 +612,14 @@ function App() {
             purposes and are not official payroll calculations.
           </footer>
         </main>
-      ) : (
+      ) : activeTab === 'cities' ? (
         <CostOfLiving
           monthlyTakeHomeSalary={
             result?.monthly_take_home_salary ?? null
           }
         />
+      ) : (
+        <ScenarioDashboard />
       )}
     </div>
   )

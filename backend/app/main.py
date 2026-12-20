@@ -9,6 +9,7 @@ from app.routers.cost_of_living import router as cost_of_living_router
 from app.database.connection import engine
 from app.routers import auth
 from app.routers import salary
+from app.routers.scenarios import router as scenarios_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -32,6 +33,10 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(salary.router)
 app.include_router(cost_of_living_router)
+app.include_router(auth.router)
+app.include_router(salary.router)
+app.include_router(cost_of_living_router)
+app.include_router(scenarios_router)
 
 @app.get("/")
 def home():
