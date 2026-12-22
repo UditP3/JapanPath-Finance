@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -9,7 +8,11 @@ from app.routers.cost_of_living import router as cost_of_living_router
 from app.database.connection import engine
 from app.routers import auth
 from app.routers import salary
+from app.routers import currency
+from app.routers import relocation
+from app.routers import relocation_plans
 from app.routers.scenarios import router as scenarios_router
+from app.routers.expenses import router as expenses_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -35,8 +38,12 @@ app.include_router(salary.router)
 app.include_router(cost_of_living_router)
 app.include_router(auth.router)
 app.include_router(salary.router)
+app.include_router(currency.router)
+app.include_router(relocation.router)
+app.include_router(relocation_plans.router)
 app.include_router(cost_of_living_router)
 app.include_router(scenarios_router)
+app.include_router(expenses_router)
 
 @app.get("/")
 def home():

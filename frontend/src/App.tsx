@@ -12,6 +12,8 @@ import { calculateSalary } from './services/salaryApi'
 import type { SalaryCalculationResponse } from './types/salary'
 import AuthScreen from './components/AuthScreen'
 import ScenarioDashboard from './components/ScenarioDashboard'
+import PersonalFinanceDashboard from './components/PersonalFinanceDashboard'
+import RelocationDashboard from "./components/RelocationDashboard";
 import {
   getAccessToken,
   getCurrentUser,
@@ -95,7 +97,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [activeTab, setActiveTab] =
-  useState<'salary' | 'cities' | 'scenarios'>('salary')
+  useState<'salary' | 'cities' | 'scenarios' | 'relocation' | 'finance'>('salary')
 
   async function handleCalculate(
     event: React.FormEvent<HTMLFormElement>,
@@ -192,6 +194,28 @@ function App() {
               }`}
             >
               Scenario Comparison
+            </button>
+
+            <button
+              onClick={() => setActiveTab("relocation")}
+              className={`rounded-lg px-4 py-2 text-sm transition ${
+                activeTab === "relocation"
+                  ? "bg-blue-600 text-white"
+                  : "bg-slate-800 text-slate-400 hover:text-white"
+              }`}
+            >
+              Relocation Planning
+            </button>
+
+            <button
+              onClick={() => setActiveTab('finance')}
+              className={`rounded-lg px-4 py-2 text-sm transition ${
+                activeTab === 'finance'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-slate-800 text-slate-400 hover:text-white'
+              }`}
+            >
+              Personal Finance
             </button>
 
             <div className="ml-2 flex items-center gap-3 border-l border-slate-700 pl-4">
@@ -618,8 +642,12 @@ function App() {
             result?.monthly_take_home_salary ?? null
           }
         />
-      ) : (
+      ) : activeTab === 'scenarios' ? (
         <ScenarioDashboard />
+      ) : activeTab === 'relocation' ? (
+        <RelocationDashboard />
+      ) : (
+        <PersonalFinanceDashboard />
       )}
     </div>
   )
