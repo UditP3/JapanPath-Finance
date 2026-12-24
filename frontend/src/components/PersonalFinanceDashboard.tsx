@@ -108,6 +108,8 @@ export default function PersonalFinanceDashboard() {
   }
 
   useEffect(() => {
+    // Initial data fetch is an intentional synchronization with the API.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadDashboard();
   }, []);
 

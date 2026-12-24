@@ -78,7 +78,7 @@ def update_expense(
             detail="Expense not found.",
         )
 
-    updates = expense_data.model_dump(exclude_unset=True)
+    updates = expense_data.model_dump(exclude_unset=True, exclude_none=True)
 
     for field, value in updates.items():
         setattr(expense, field, value)

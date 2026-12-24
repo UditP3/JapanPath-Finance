@@ -1,4 +1,3 @@
-
 fastapi
 uvicorn[standard]
 sqlalchemy
@@ -10,4 +9,4 @@ PyJWT
 email-validator
 python-multipart
 pytest
-Add-Content requirements.txt "`nhttpx"
+httpx

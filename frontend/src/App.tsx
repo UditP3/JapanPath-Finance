@@ -9,6 +9,7 @@ import {
 
 import CostOfLiving from './components/Cost_Of_Living'
 import { calculateSalary } from './services/salaryApi'
+import { updateIncome } from './services/financeApi'
 import type { SalaryCalculationResponse } from './types/salary'
 import AuthScreen from './components/AuthScreen'
 import ScenarioDashboard from './components/ScenarioDashboard'
@@ -96,6 +97,8 @@ function App() {
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [incomeSyncing, setIncomeSyncing] = useState(false)
+  const [incomeSyncMessage, setIncomeSyncMessage] = useState('')
   const [activeTab, setActiveTab] =
   useState<'salary' | 'cities' | 'scenarios' | 'relocation' | 'finance'>('salary')
 
@@ -124,6 +127,30 @@ function App() {
       )
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function handleUseSalaryForFinance() {
+    if (!result) return
+
+    setIncomeSyncing(true)
+    setIncomeSyncMessage('')
+    setError('')
+
+    try {
+      await updateIncome({
+        monthly_take_home_salary_jpy: result.monthly_take_home_salary,
+      })
+      setIncomeSyncMessage('Monthly take-home salary saved to Personal Finance.')
+      setActiveTab('finance')
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to save salary to Personal Finance.',
+      )
+    } finally {
+      setIncomeSyncing(false)
     }
   }
 
@@ -604,6 +631,32 @@ function App() {
                           </p>
                         </div>
                       </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-blue-500/30 bg-blue-500/10 p-5">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <h3 className="font-semibold text-white">
+                          Use this salary in Personal Finance
+                        </h3>
+                        <p className="mt-1 text-sm text-slate-300">
+                          Save your calculated monthly take-home pay as your personal finance income.
+                        </p>
+                        {incomeSyncMessage && (
+                          <p className="mt-2 text-sm text-emerald-300">
+                            {incomeSyncMessage}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleUseSalaryForFinance}
+                        disabled={incomeSyncing}
+                        className="shrink-0 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {incomeSyncing ? 'Saving...' : 'Use this take-home salary'}
+                      </button>
                     </div>
                   </div>
 

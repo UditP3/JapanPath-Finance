@@ -4,6 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_name: str = "JapanPath Finance API"
     app_version: str = "1.0.0"
+    frontend_url: str = "http://localhost:5173"
 
     database_url: str
     jwt_secret_key: str

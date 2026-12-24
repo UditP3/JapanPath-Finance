@@ -24,8 +24,8 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        settings.frontend_url,
+        "http://127.0.0.1:5173",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -36,12 +36,9 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(salary.router)
 app.include_router(cost_of_living_router)
-app.include_router(auth.router)
-app.include_router(salary.router)
 app.include_router(currency.router)
 app.include_router(relocation.router)
 app.include_router(relocation_plans.router)
-app.include_router(cost_of_living_router)
 app.include_router(scenarios_router)
 app.include_router(expenses_router)
 
