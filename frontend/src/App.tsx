@@ -1,26 +1,21 @@
-import { useEffect, useState } from 'react'
-import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-} from 'recharts'
+import { lazy, Suspense, useEffect, useState } from 'react'
 
-import CostOfLiving from './components/Cost_Of_Living'
 import { calculateSalary } from './services/salaryApi'
 import { updateIncome } from './services/financeApi'
 import type { SalaryCalculationResponse } from './types/salary'
 import AuthScreen from './components/AuthScreen'
-import ScenarioDashboard from './components/ScenarioDashboard'
-import PersonalFinanceDashboard from './components/PersonalFinanceDashboard'
-import RelocationDashboard from "./components/RelocationDashboard";
 import {
   getAccessToken,
   getCurrentUser,
   logoutUser,
 } from './services/authApi'
 import type { User } from './types/auth'
+
+const CostOfLiving = lazy(() => import('./components/Cost_Of_Living'))
+const ScenarioDashboard = lazy(() => import('./components/ScenarioDashboard'))
+const PersonalFinanceDashboard = lazy(() => import('./components/PersonalFinanceDashboard'))
+const RelocationDashboard = lazy(() => import('./components/RelocationDashboard'))
+const SalaryDeductionChart = lazy(() => import('./components/SalaryDeductionChart'))
 
 const PREFECTURES = [
   'Hokkaido', 'Aomori', 'Iwate', 'Miyagi', 'Akita',
@@ -509,41 +504,9 @@ function App() {
                       </p>
 
                       <div className="mt-4 h-64">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <PieChart>
-                            <Pie
-                              data={deductionData}
-                              dataKey="amount"
-                              nameKey="name"
-                              innerRadius={65}
-                              outerRadius={95}
-                              paddingAngle={3}
-                            >
-                              {deductionData.map((_, index) => (
-                                <Cell
-                                  key={index}
-                                  fill={
-                                    CHART_COLORS[
-                                      index % CHART_COLORS.length
-                                    ]
-                                  }
-                                />
-                              ))}
-                            </Pie>
-
-                            <Tooltip
-                              formatter={(value) =>
-                                formatJPY(Number(value))
-                              }
-                              contentStyle={{
-                                backgroundColor: '#0f172a',
-                                border: '1px solid #334155',
-                                borderRadius: '10px',
-                                color: '#fff',
-                              }}
-                            />
-                          </PieChart>
-                        </ResponsiveContainer>
+                        <Suspense fallback={<ChartLoading />}>
+                          <SalaryDeductionChart data={deductionData} />
+                        </Suspense>
                       </div>
 
                       <div className="mt-2 space-y-3">
@@ -690,18 +653,42 @@ function App() {
           </footer>
         </main>
       ) : activeTab === 'cities' ? (
-        <CostOfLiving
-          monthlyTakeHomeSalary={
-            result?.monthly_take_home_salary ?? null
-          }
-        />
+        <Suspense fallback={<DashboardLoading />}>
+          <CostOfLiving
+            monthlyTakeHomeSalary={
+              result?.monthly_take_home_salary ?? null
+            }
+          />
+        </Suspense>
       ) : activeTab === 'scenarios' ? (
-        <ScenarioDashboard />
+        <Suspense fallback={<DashboardLoading />}>
+          <ScenarioDashboard />
+        </Suspense>
       ) : activeTab === 'relocation' ? (
-        <RelocationDashboard />
+        <Suspense fallback={<DashboardLoading />}>
+          <RelocationDashboard />
+        </Suspense>
       ) : (
-        <PersonalFinanceDashboard />
+        <Suspense fallback={<DashboardLoading />}>
+          <PersonalFinanceDashboard />
+        </Suspense>
       )}
+    </div>
+  )
+}
+
+function DashboardLoading() {
+  return (
+    <main className="mx-auto flex min-h-[420px] max-w-7xl items-center justify-center px-6 py-10">
+      <p className="text-sm text-slate-400">Loading dashboard...</p>
+    </main>
+  )
+}
+
+function ChartLoading() {
+  return (
+    <div className="flex h-full items-center justify-center text-sm text-slate-500">
+      Loading chart...
     </div>
   )
 }
